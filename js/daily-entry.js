@@ -1,4 +1,5 @@
 import { renderCaseResult, buildShareMarks } from './result-view.js';
+import { trackShareCopy } from './friend-analytics.js';
 import { installShareCardPreview } from './share-card-preview.js';
 import { installSuccessFeedback, celebrateSuccess } from './success-feedback.js';
 import { findCaseByDayIndex, getDiagnosisDictionary, listCases, resolveDiagnosis as resolveCanonicalDiagnosis } from './casebook.js';
@@ -253,9 +254,7 @@ function openModal(html, options = {}) {
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(shareText);
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', 'share_copy', { game: storageScope, game_mode: 'daily' });
-        }
+        trackShareCopy({ game: storageScope, game_mode: 'daily' });
         const hint = selectors.copyState();
         if (hint) {
           hint.style.display = 'block';

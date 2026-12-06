@@ -5,7 +5,7 @@ import { createLocalizedCasebook } from './localized-casebook.js';
 import { loadCaseTranslations } from './translation-registry.js';
 import { applyContentRevision, currentContentVersion, savedContentVersion } from './case-content-revisions.js';
 import { localizedPath } from './localized-routes.js';
-import { trackFriendEvent } from './friend-analytics.js';
+import { trackFriendEvent, trackShareCopy } from './friend-analytics.js';
 import { installShareCardPreview } from './share-card-preview.js';
 import {parseFriendChallenge,buildFriendChallengeUrl,readFriendRound,writeFriendRound,shareFriendChallenge,copyShareText} from './friend-challenge.js';
 import {
@@ -443,9 +443,7 @@ function openModal(html, options = {}) {
     button.addEventListener('click', async () => {
       try {
         await copyShareText(shareText);
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', 'share_copy', { game: storageScope, game_mode: friendInvite ? 'friend' : activeMode });
-        }
+        trackShareCopy({ game: storageScope, game_mode: friendInvite ? 'friend' : activeMode });
         const hint = selectors.copyState();
         if (hint) {
           hint.style.display = 'block';
